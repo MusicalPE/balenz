@@ -2,6 +2,19 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>
+/* 카카오톡 안에서 열리면 기본 브라우저로 넘기고, 안 넘어가면 위쪽 단추로 */
+(function(){
+  if(!/KAKAOTALK/i.test(navigator.userAgent||''))return;
+  var go=function(){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
+  document.addEventListener('DOMContentLoaded',function(){
+    var b=document.createElement('button');b.type='button';b.id='kakaoOut';b.textContent='인터넷 앱(크롬·사파리)으로 열기';
+    b.style.cssText='display:block;width:100%;min-height:52px;border:0;border-radius:0;background:#c83f2a;color:#fff;font-size:17px;font-weight:700';
+    b.addEventListener('click',go);document.body.insertBefore(b,document.body.firstChild);
+    setTimeout(go,0);
+  });
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>밸렌즈 Balenz · 자세 밸런스 점검</title>
 <meta name="description" content="사진 네 장으로 보는 나의 자세 기울기">
@@ -177,7 +190,7 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 <button type="button" class="wide" id="reset">지우고 다음 사람이 측정하기</button></div></div>
 </section>
 
-<p class="note">이 결과는 사진으로 어림한 참고 값이며 의학적 진단이 아닙니다. 누구나 조금씩은 기울어 있고, 옷·카메라 각도·서는 습관에 따라 몇 도쯤 달라질 수 있습니다. 통증이 있거나 걱정되면 전문가와 상의하세요.<br>만든이 음악적체육인 · 0.2.0</p>
+<p class="note">이 결과는 사진으로 어림한 참고 값이며 의학적 진단이 아닙니다. 누구나 조금씩은 기울어 있고, 옷·카메라 각도·서는 습관에 따라 몇 도쯤 달라질 수 있습니다. 통증이 있거나 걱정되면 전문가와 상의하세요.<br>만든이 음악적체육인 · 0.3.0</p>
 </main>
 <dialog id="dlg" aria-label="카메라">
 <div class="view"><video id="vid" playsinline muted autoplay></video><div id="count" aria-live="assertive"></div></div>
