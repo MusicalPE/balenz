@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>밸렌즈 Balenz · 자세 밸런스 점검</title>
+<meta name="description" content="사진 네 장으로 보는 나의 자세 기울기">
+<meta property="og:type" content="website">
+<meta property="og:title" content="밸렌즈 Balenz">
+<meta property="og:description" content="사진 네 장으로 보는 나의 자세 기울기">
+<meta property="og:url" content="https://musicalpe.github.io/balenz/">
+<meta property="og:image" content="https://musicalpe.github.io/balenz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%224%205%2092%2092%22%3E%3Cpath%20d%3D%22M20%2032%20H34%20L40%2020%20Q41%2018%2044%2018%20H56%20Q59%2018%2060%2020%20L66%2032%20H80%20Q90%2032%2090%2042%20V74%20Q90%2084%2080%2084%20H20%20Q10%2084%2010%2074%20V42%20Q10%2032%2020%2032%20Z%22%20fill%3D%22%230F5C55%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2257%22%20r%3D%2219%22%20fill%3D%22%23FFFFFF%22/%3E%3Cline%20x1%3D%2238%22%20y1%3D%2257%22%20x2%3D%2262%22%20y2%3D%2257%22%20stroke%3D%22%23D2452F%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20transform%3D%22rotate%28-15%2050%2057%29%22/%3E%3C/svg%3E">
+<style>
+:root{--bg:#fbf8f0;--card:#fff;--ink:#1d2b2a;--sub:#5b6a68;--line:#c9d8d4;--main:#0f5c55;--hot:#c83f2a;--soft:#e2eeeb;--ok:#1b7a4b;--mid:#a86400;--far:#b8392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+main{max-width:1120px;margin:0 auto;padding:0 16px 56px}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px}
+h2{font-size:20px;margin:36px 0 10px}
+p{margin:0 0 8px}
+.sub{color:var(--sub);font-size:15px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:16px 0}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details ul{margin:8px 0 4px;padding-left:20px}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:760px){.shots{grid-template-columns:repeat(4,1fr)}}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+.shot h3{margin:0;font-size:17px}
+.shot .hint{font-size:13px;color:var(--sub);min-height:42px;line-height:1.45;margin:2px 0 8px}
+.stage{position:relative;aspect-ratio:3/4;background:#e6ebe8;border-radius:6px;overflow:hidden}
+.stage canvas{width:100%;height:100%;display:block;object-fit:contain}
+.stage span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--sub);font-size:14px;padding:8px}
+.stage.has span{display:none}
+.stage.busy span{display:flex;background:rgba(255,255,255,.75);color:var(--ink)}
+.pick{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;border-radius:8px;background:var(--main);color:#fff;font-weight:700;cursor:pointer;text-align:center}
+.pick:focus-within{outline:3px solid #e0a93b;outline-offset:2px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.tilt{display:none;margin-top:8px;font-size:13px}
+.tilt.on{display:block}
+.tilt input{width:100%;height:32px;accent-color:var(--main)}
+.msg{font-size:13px;line-height:1.45;color:var(--far);margin-top:6px}
+.msg:empty{display:none}
+#sum{font-size:20px;font-weight:700;line-height:1.45}
+.row{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.top b{font-size:17px}
+.val{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.mid{color:var(--mid)}.far{color:var(--far)}
+.bar{position:relative;height:12px;border-radius:6px;background:#efd9d5;margin:10px 0 4px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}
+.bar .m{background:#f3e2bd}.bar .g{background:#bfe0cc}
+.bar .p{width:4px;background:var(--ink);margin-left:-2px}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.row p{font-size:15px;margin:6px 0 0}
+.warn{font-size:14px;color:var(--far)}
+.note{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;font-size:14px;color:var(--sub)}
+button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--main);background:transparent;color:var(--main);font:inherit;font-weight:700;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid #e0a93b;outline-offset:2px}
+.two{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0}
+.two label{font-size:14px;font-weight:700;display:grid;gap:4px}
+input[type=text],input[type=number],select{font:inherit;min-height:44px;padding:0 12px;border:1px solid #93a19d;border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+input[type=number]{width:110px}
+.fill{background:var(--main);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.qr svg{width:min(280px,100%);height:auto;display:block;background:#fff}
+.link{font-size:13px;word-break:break-all;color:var(--sub)}
+.cam{width:100%;margin-top:8px;padding:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums;background:#fff}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+th{background:#e8eeeb;white-space:normal;min-width:62px}
+td button{min-height:36px;padding:0 10px;font-size:14px}
+dialog{border:0;border-radius:12px;padding:14px;width:min(560px,94vw);max-height:96vh;color:var(--ink)}
+dialog::backdrop{background:rgba(10,25,23,.7)}
+dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;display:block}
+.view{position:relative}
+#count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px;font-weight:800;color:#fff;text-shadow:0 0 16px #000;pointer-events:none}
+.scanmsg{font-weight:700;min-height:52px;margin:10px 0 0}
+#print{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;font-size:12px}
+ main,dialog{display:none!important}
+ #print{display:block}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #print h1{font-size:20px}
+ #print table{font-size:11px}#print th,#print td{padding:4px 3px;min-width:0}
+ #print tr{break-inside:avoid}
+ .sheet{break-after:page}.sheet:last-child{break-after:auto}
+ .sheet .who{display:flex;gap:28px;font-size:14px;margin:4px 0 8px}
+ .sheet svg{width:100%;height:auto;display:block}
+ .sheet td:last-child{text-align:left;white-space:normal}
+ .foot{font-size:10.5px;color:#444;margin-top:8px}
+}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:16px}
+.head h1{margin:0;font-size:24px;display:flex;align-items:center;gap:8px}
+.head svg{width:38px;height:auto;flex:none}
+.head p{margin:0;font-weight:700}
+.shot,.panel,.row,details{border-radius:12px}
+.numbar{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:19px;font-weight:700;margin:16px 0}
+.step{display:flex;border:2px solid var(--main);border-radius:10px;overflow:hidden}
+.step button{border:0;border-radius:0;background:var(--main);color:#fff;font-size:24px;width:52px;padding:0}
+.step input[type=number]{border:0;border-radius:0;width:76px;text-align:center;font-size:22px;font-weight:700;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.stage{background:var(--soft)}
+.stage .kid{position:absolute;inset:6% 0 13%;width:100%;height:81%}
+.stage.has .kid,.stage.busy .kid{display:none}
+.stage span{align-items:flex-end;padding-bottom:6px}.stage.busy span{align-items:center}
+.pick{background:#fff;color:var(--main);border:1.5px solid var(--main)}
+.cam,.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.row{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0;margin:0}
+.big #sum{margin-bottom:10px}
+.big svg.fig{width:100%;height:auto;display:block}
+@media(min-width:860px){
+ .split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+ .tsplit{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+ .stick{position:sticky;top:12px}
+ #rows{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+}
+.panel{margin:0 0 14px}.panel h2{margin:0 0 8px;font-size:18px}
+.wide{width:100%;margin-bottom:10px}
+.panel .two label,.panel select,.panel input[type=text]{width:100%}
+#teacher{max-width:1360px}#list th,#list td{padding:6px 5px}#list th{min-width:56px}
+</style>
+</head>
+<body>
+<main id="teacher" hidden>
+<header class="head"><h1><svg viewBox="4 10 92 82" aria-hidden="true"><path d="M20 32 H34 L40 20 Q41 18 44 18 H56 Q59 18 60 20 L66 32 H80 Q90 32 90 42 V74 Q90 84 80 84 H20 Q10 84 10 74 V42 Q10 32 20 32 Z" fill="#0F5C55"/><circle cx="50" cy="57" r="19" fill="#FFFFFF"/><line x1="38" y1="57" x2="62" y2="57" stroke="#D2452F" stroke-width="7" stroke-linecap="round" transform="rotate(-15 50 57)"/></svg>밸렌즈</h1><p>선생님 화면</p></header>
+<div class="tsplit">
+<div>
+<div class="panel"><div class="two" style="margin:0"><label>반 고르기<select id="cls"></select></label>
+<label>새 반 이름<input type="text" id="newname" maxlength="20" placeholder="예: 5학년 1반"></label><button type="button" id="add">반 만들기</button></div>
+<p class="msg" id="tmsg" role="status"></p></div>
+<div id="room" hidden>
+<div class="panel"><h2>학생 접속 QR</h2><div class="qr" id="joinqr"></div><p class="link" id="joinurl"></p>
+<button type="button" class="wide" id="copy">링크 복사</button><button type="button" class="wide" style="margin:0" id="peek">학생 화면 열어 보기</button></div>
+<button type="button" class="hot wide" id="scan">결과 QR 찍기</button>
+</div>
+</div>
+<div class="panel" id="board" hidden><h2>번호별 결과</h2>
+<p id="cnt"></p>
+<div class="scroll" id="list"></div>
+<div class="two"><button type="button" class="fill" id="pclass">반 전체 표 출력</button><button type="button" class="fill" id="pall">개인별 결과지 모두 출력</button><button type="button" id="delc">이 반 기록 지우기</button></div>
+<p class="sub">학생 사진은 오지 않고 결과 숫자만 QR로 받습니다. 기록은 이 기기의 브라우저에만 남으니, 출력할 기기로 찍어 주세요. 같은 번호를 다시 찍으면 새 결과로 바뀝니다.</p></div>
+</div>
+</main>
+
+<main id="student" hidden>
+<header class="head"><h1><svg viewBox="4 10 92 82" aria-hidden="true"><path d="M20 32 H34 L40 20 Q41 18 44 18 H56 Q59 18 60 20 L66 32 H80 Q90 32 90 42 V74 Q90 84 80 84 H20 Q10 84 10 74 V42 Q10 32 20 32 Z" fill="#0F5C55"/><circle cx="50" cy="57" r="19" fill="#FFFFFF"/><line x1="38" y1="57" x2="62" y2="57" stroke="#D2452F" stroke-width="7" stroke-linecap="round" transform="rotate(-15 50 57)"/></svg>밸렌즈</h1><p id="clsname"></p></header>
+<p class="sub">편하게 서 있는 모습을 네 방향에서 찍어 올리면, 곧은 기준 자세에서 얼마나 기울었는지 알려 줍니다. 사진은 이 기기 안에서만 분석하고, 어디에도 보내거나 저장하지 않습니다.</p>
+
+<details>
+<summary>정확하게 찍는 법</summary>
+<ul>
+<li>카메라를 배꼽 높이에 수평으로 고정하고, 2~3m 떨어져 찍습니다.</li>
+<li>머리부터 발끝까지 나오게, 한 사람만 찍습니다.</li>
+<li>몸 선이 보이는 옷을 입고, 긴 머리는 묶어 귀가 보이게 합니다.</li>
+<li>제자리걸음을 몇 번 한 뒤 멈춰, 힘을 빼고 평소처럼 섭니다.</li>
+<li>좌우가 뒤집힌 셀카 말고, 다른 사람이 찍어 준 사진을 씁니다.</li>
+</ul>
+</details>
+
+<div class="numbar"><label for="num">내 번호</label><div class="step"><button type="button" id="nm" aria-label="번호 하나 줄이기">−</button><input type="number" id="num" min="1" max="99" inputmode="numeric"><button type="button" id="np" aria-label="번호 하나 늘리기">+</button></div><span>번</span></div>
+<div class="shots" id="shots"></div>
+
+<section id="result" hidden>
+<h2>나의 자세 기울기</h2>
+<div class="split"><div class="panel big"><p id="sum" aria-live="polite"></p><div id="fig"></div><p class="sub">그림의 기울기는 알아보기 쉽게 2배로 그렸고, 숫자는 실제 측정값입니다.</p><div id="rows"></div></div>
+<div class="stick"><div class="panel" id="give"><h2>선생님께 보여 줄 결과 QR</h2><p class="sub" id="givemsg"></p><div class="qr" id="outqr"></div></div>
+<button type="button" class="wide" id="reset">지우고 다음 사람이 측정하기</button></div></div>
+</section>
+
+<p class="note">이 결과는 사진으로 어림한 참고 값이며 의학적 진단이 아닙니다. 누구나 조금씩은 기울어 있고, 옷·카메라 각도·서는 습관에 따라 몇 도쯤 달라질 수 있습니다. 통증이 있거나 걱정되면 전문가와 상의하세요.<br>만든이 음악적체육인 · 0.1.2</p>
+</main>
+<dialog id="dlg" aria-label="카메라">
+<div class="view"><video id="vid" playsinline muted autoplay></video><div id="count" aria-live="assertive"></div></div>
+<p class="scanmsg" id="dmsg" role="status"></p>
+<div class="two"><button type="button" class="fill" id="shoot">5초 뒤 찍기</button><button type="button" id="flip">카메라 바꾸기</button><button type="button" id="close">닫기</button></div>
+</dialog>
+<div id="print"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+'use strict';
+const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/';
+
+/* ── 기준표 ──────────────────────────────────────────
+   c: 기준 각도, ok: 기준 범위(±도), mid: 조금 벗어남 범위(±도)
+   앱에서 임시로 정한 값입니다. 여기 숫자만 고치면 판정이 바뀝니다. */
+const RULES={
+  head:    {name:'머리 기울기',   c:0, ok:3,  mid:6,  neg:'왼쪽이 낮음', pos:'오른쪽이 낮음', nt:'머리 왼쪽이 낮습니다',   pt:'머리 오른쪽이 낮습니다'},
+  shoulder:{name:'어깨 높이',     c:0, ok:2,  mid:4,  neg:'왼쪽이 낮음', pos:'오른쪽이 낮음', nt:'왼쪽 어깨가 낮습니다',   pt:'오른쪽 어깨가 낮습니다'},
+  hip:     {name:'골반 높이',     c:0, ok:2,  mid:4,  neg:'왼쪽이 낮음', pos:'오른쪽이 낮음', nt:'왼쪽 골반이 낮습니다',   pt:'오른쪽 골반이 낮습니다'},
+  trunk:   {name:'몸통 좌우 기울기',c:0,ok:2,  mid:4,  neg:'오른쪽으로', pos:'왼쪽으로',     nt:'몸통이 오른쪽으로 기울었습니다', pt:'몸통이 왼쪽으로 기울었습니다'},
+  whole:   {name:'전신 좌우 중심', c:0, ok:1.5,mid:3,  neg:'오른쪽으로', pos:'왼쪽으로',     nt:'발 위치보다 머리가 오른쪽에 있습니다', pt:'발 위치보다 머리가 왼쪽에 있습니다'},
+  neck:    {name:'머리 앞뒤 위치', c:8, ok:10, mid:18, neg:'뒤로',       pos:'앞으로',       nt:'머리가 어깨보다 뒤로 가 있습니다', pt:'머리가 어깨보다 앞으로 나와 있습니다'},
+  back:    {name:'몸통 앞뒤 기울기',c:0,ok:4,  mid:8,  neg:'뒤로',       pos:'앞으로',       nt:'몸통이 뒤로 젖혀져 있습니다', pt:'몸통이 앞으로 숙여져 있습니다'},
+  knee:    {name:'무릎 펴짐',     c:0, ok:7,  mid:13, neg:'뒤로 밀림',   pos:'굽힘',         nt:'무릎이 뒤로 밀려 있습니다', pt:'무릎이 굽혀져 있습니다'},
+  sway:    {name:'전신 앞뒤 중심', c:3, ok:3.5,mid:6,  neg:'뒤로',       pos:'앞으로',       nt:'몸 중심이 뒤쪽에 있습니다', pt:'몸 중심이 앞쪽에 있습니다'}
+};
+const VIEWS={
+  front:{name:'정면',hint:'카메라를 보고 섭니다.'},
+  back: {name:'후면',hint:'카메라를 등지고 섭니다.'},
+  left: {name:'왼쪽 측면',hint:'몸의 왼쪽이 카메라를 향하게 섭니다.'},
+  right:{name:'오른쪽 측면',hint:'몸의 오른쪽이 카메라를 향하게 섭니다.'}
+};
+const S={}; // 방향별 {img,w,h,lm,rot,m}
+const $=id=>document.getElementById(id);
+
+/* 사진 칸 안내 그림(온몸이 나오게 찍는다는 뜻으로 전신) */
+function kid(v){
+  const S='stroke="#3b2a22" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"',sk='#f3c39d',hr='#6b4230',tee='#fffdf7',sh='#0f5c55';
+  const p=(d,f)=>`<path d="${d}" fill="${f}" ${S}/>`;let g;
+  if(v==='front'||v==='back'){
+    g=p('M39 66 L33 108 Q35 114 39 109 L45 76 Z',sk)+p('M61 66 L67 108 Q65 114 61 109 L55 76 Z',sk)
+     +p('M42 128 L43 170 H49 L49.5 128 Z',sk)+p('M58 128 L57 170 H51 L50.5 128 Z',sk)
+     +p('M42 168 Q35 172 36 176 H49 V168 Z',sh)+p('M58 168 Q65 172 64 176 H51 V168 Z',sh)
+     +p('M40 100 H60 L61 134 H51 L50 118 L49 134 H39 Z',sh)
+     +p('M45 54 H55 L64 60 L69 78 L61 81 L60 104 H40 L39 81 L31 78 L36 60 Z',tee)+p('M46 48 H54 V55 Q50 59 46 55 Z',sk)
+     +(v==='front'?p('M33 32 Q33 14 50 14 Q67 14 67 32 Q67 51 50 51 Q33 51 33 32 Z',sk)+p('M33 31 Q31 10 50 10 Q69 10 67 31 Q63 24 56 22 Q46 27 38 23 Q35 26 33 31 Z',hr)+`<g fill="#3b2a22"><circle cx="43" cy="34" r="1.8"/><circle cx="57" cy="34" r="1.8"/></g><path d="M45 42 Q50 46 55 42" fill="none" ${S}/>`
+      :p('M33 32 Q31 10 50 10 Q69 10 67 32 Q67 49 50 50 Q33 49 33 32 Z',hr));
+  }else{
+    g=p('M44 128 L46 170 H54 L56 128 Z',sk)+p('M45 168 V176 H65 Q65 171 55 168 Z',sh)+p('M41 100 H59 L58 134 H43 Z',sh)
+     +p('M46 54 H54 Q61 64 60 104 H41 Q38 70 46 54 Z',tee)+p('M46 47 H54 V56 H46 Z',sk)
+     +p('M35 32 Q35 13 51 13 Q65 15 65 29 L69 37 L65 39 Q64 51 52 51 Q35 50 35 32 Z',sk)+p('M35 38 Q29 10 50 10 Q66 10 66 24 Q58 25 54 24 Q53 32 48 34 Q46 44 41 47 Q35 45 35 38 Z',hr)
+     +'<circle cx="60" cy="32" r="1.8" fill="#3b2a22"/>'+p('M46 68 H54 L55 106 Q51 112 47 106 Z',sk)+p('M44 62 Q50 58 56 62 L56 82 H45 Z',tee);
+    if(v==='left')g=`<g transform="translate(100 0) scale(-1 1)">${g}</g>`;
+  }
+  return`<svg class="kid" viewBox="0 6 100 174" aria-hidden="true"><path d="M8 62 H92 M8 102 H92" stroke="#0f5c55" stroke-width="1" stroke-dasharray="4 4" opacity=".55"/>${g}</svg>`;
+}
+
+/* ── 화면 만들기 ── */
+for(const v in VIEWS){
+  const d=document.createElement('div');d.className='shot';
+  d.innerHTML=`<h3>${VIEWS[v].name}</h3><p class="hint">${VIEWS[v].hint}</p>
+  <div class="stage" id="st-${v}"><canvas id="cv-${v}" width="600" height="800"></canvas>${kid(v)}<span id="sp-${v}">사진 없음</span></div>
+  <label class="pick"><input type="file" accept="image/*" id="in-${v}" aria-label="${VIEWS[v].name} 사진 고르기"><em style="font-style:normal" id="lb-${v}">사진 고르기</em></label>
+  <button type="button" class="cam" id="cm-${v}">카메라로 찍기</button>
+  <div class="tilt" id="tl-${v}"><label for="rg-${v}">사진 수평 맞추기 <b id="rv-${v}">0.0°</b></label>
+  <input type="range" id="rg-${v}" min="-8" max="8" step="0.1" value="0"></div>
+  <div class="msg" id="ms-${v}" role="status"></div>`;
+  $('shots').append(d);
+  $('in-'+v).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)load(v,f)});
+  $('cm-'+v).addEventListener('click',()=>openShoot(v));
+  $('rg-'+v).addEventListener('input',e=>{if(!S[v])return;S[v].rot=+e.target.value;$('rv-'+v).textContent=S[v].rot.toFixed(1)+'°';update(v)});
+}
+$('reset').addEventListener('click',()=>{for(const v in VIEWS)clear(v);$('num').value='';render();scrollTo(0,0)});
+function clear(v){
+  delete S[v];const c=$('cv-'+v);c.getContext('2d').clearRect(0,0,c.width,c.height);
+  $('st-'+v).className='stage';$('sp-'+v).textContent='사진 없음';$('lb-'+v).textContent='사진 고르기';
+  $('tl-'+v).classList.remove('on');$('ms-'+v).textContent='';
+}
+
+/* ── 관절 찾기 ── */
+let pose=null,last=null,queue=Promise.resolve();
+async function detect(canvas){
+  if(typeof Pose==='undefined')throw new Error('net');
+  if(!pose){
+    const p=new Pose({locateFile:f=>CDN+f});
+    p.setOptions({modelComplexity:1,smoothLandmarks:false,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
+    p.onResults(r=>{last=r.poseLandmarks||null});
+    try{await p.initialize()}catch(e){throw new Error('net')}
+    pose=p;
+  }
+  last=null;pose.reset();
+  await pose.send({image:canvas});
+  return last;
+}
+function load(v,file){
+  const job=S[v]={rot:0,file};           // 새 사진을 고르면 앞 사진 작업은 버림
+  $('st-'+v).className='stage busy';$('sp-'+v).textContent=pose?'관절을 찾는 중':'준비 중 (처음 한 번은 조금 걸립니다)';
+  $('ms-'+v).textContent='';$('tl-'+v).classList.remove('on');render();
+  queue=queue.then(async()=>{
+    if(S[v]!==job)return;
+    try{
+      const url=URL.createObjectURL(file),im=new Image();
+      try{im.src=url;await im.decode()}catch(e){throw new Error('img')}finally{URL.revokeObjectURL(url)}
+      const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));
+      const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      const lm=await detect(c);
+      if(S[v]!==job)return;
+      if(!lm)throw new Error('none');
+      Object.assign(job,{img:c,w:c.width,h:c.height,lm});
+      $('st-'+v).className='stage has';$('lb-'+v).textContent='사진 바꾸기';
+      $('rg-'+v).value=0;$('rv-'+v).textContent='0.0°';$('tl-'+v).classList.add('on');
+      update(v);
+    }catch(e){
+      if(S[v]!==job)return;
+      clear(v);render();
+      $('ms-'+v).textContent=({net:'분석 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로 고침해 주세요.',
+        img:'이 사진은 열 수 없습니다. JPG나 PNG 사진으로 올려 주세요.',
+        none:'사람을 찾지 못했습니다. 온몸이 나온 밝은 사진으로 다시 올려 주세요.'})[e.message]||'분석하지 못했습니다. 다시 올려 주세요.';
+    }
+  });
+}
+
+/* ── 계산 ── */
+const deg=r=>r*180/Math.PI, mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+function points(s){ // 사진 수평 보정을 적용한 관절 위치(픽셀)
+  const t=s.rot*Math.PI/180,c=Math.cos(t),n=Math.sin(t),X=s.w/2,Y=s.h/2;
+  return s.lm.map(p=>{const x=p.x*s.w-X,y=p.y*s.h-Y;return{x:X+x*c-y*n,y:Y+x*n+y*c,v:p.visibility,rx:p.x,ry:p.y}});
+}
+function analyze(v,P){
+  const m={},msg=[];
+  const side=v==='left'||v==='right';
+  // 정면·후면은 이름표 대신 사진 속 좌우 위치로 짝을 나눔(뒷모습에서 이름표가 바뀌는 경우 대비)
+  const pair=(a,b)=>P[a].x<=P[b].x?[P[a],P[b]]:[P[b],P[a]];
+  const need=side?(v==='left'?[11,23,25,27]:[12,24,26,28]):[11,12,23,24,27,28];
+  const cut=need.some(i=>P[i].ry>1||P[i].ry<0||P[i].rx<0||P[i].rx>1);
+  if(cut||need.some(i=>P[i].v<.5))return{m,msg:['머리부터 발끝까지 잘 보이지 않습니다. 온몸이 나오게 다시 찍어 주세요.']};
+  const sh=mid(P[11],P[12]),hp=mid(P[23],P[24]);
+  const torso=Math.hypot(sh.x-hp.x,sh.y-hp.y),wide=Math.abs(P[11].x-P[12].x)/torso;
+  if(!side){
+    const s=v==='front'?1:-1; // 정면: 사진 오른쪽이 몸의 왼쪽
+    const tilt=(a,b)=>{const [l,r]=pair(a,b);return s*deg(Math.atan2(l.y-r.y,r.x-l.x))}; // + 몸의 오른쪽이 낮음
+    const lean=(lo,up)=>s*deg(Math.atan2(up.x-lo.x,lo.y-up.y));                         // + 몸의 왼쪽으로
+    if(wide<.45){msg.push('몸이 옆으로 돌아서 있습니다. '+VIEWS[v].name+'을 똑바로 향하게 다시 찍어 주세요.');return{m,msg}}
+    if((P[11].x>P[12].x)!==(v==='front'))msg.push('앞뒤가 바뀐 사진 같습니다. '+VIEWS[v].name+' 사진이 맞는지 확인해 주세요.');
+    m.shoulder=tilt(11,12);m.hip=tilt(23,24);m.trunk=lean(hp,sh);
+    m.whole=lean(mid(P[27],P[28]),mid(P[7],P[8]));
+    if(v==='front')m.head=tilt(3,6);
+  }else{
+    const [ear,s,h,k,a]=(v==='left'?[7,11,23,25,27]:[8,12,24,26,28]).map(i=>P[i]);
+    const f=P[0].x>=(P[7].x+P[8].x)/2?1:-1; // 얼굴이 향한 쪽
+    if(wide>.42){msg.push('옆모습이 덜 나왔습니다. 완전히 옆으로 돌아서 다시 찍어 주세요.');return{m,msg}}
+    if(f!==(v==='left'?-1:1)){msg.push('반대쪽 측면 사진 같습니다. '+VIEWS[v==='left'?'right':'left'].name+' 칸에 올려 주세요.');return{m,msg}}
+    const lean=(lo,up)=>deg(Math.atan2((up.x-lo.x)*f,lo.y-up.y)); // + 앞으로
+    m.neck=lean(s,ear);m.back=lean(h,s);m.sway=lean(a,ear);
+    m.knee=lean(a,k)-lean(k,h); // + 굽힘, − 뒤로 밀림
+  }
+  return{m,msg};
+}
+
+/* ── 그리기 ── */
+function draw(v,P){
+  const s=S[v],c=$('cv-'+v),g=c.getContext('2d');
+  // 사람 둘레만 크게 보이게 자르기
+  const xs=P.map(p=>p.x),ys=P.map(p=>p.y);
+  let y0=Math.min(...ys),y1=Math.max(...ys);const bh=y1-y0;y0-=bh*.12;y1+=bh*.06;
+  const H=y1-y0,W=Math.max(H*.75,(Math.max(...xs)-Math.min(...xs))*1.15),k=Math.min(c.width/W,c.height/H);
+  const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(y0+y1)/2;
+  g.setTransform(1,0,0,1,0,0);g.fillStyle='#e6ebe8';g.fillRect(0,0,c.width,c.height);
+  g.setTransform(k,0,0,k,c.width/2-cx*k,c.height/2-cy*k);
+  g.save();g.translate(s.w/2,s.h/2);g.rotate(s.rot*Math.PI/180);g.drawImage(s.img,-s.w/2,-s.h/2);g.restore();
+  g.setTransform(1,0,0,1,0,0);
+  const T=p=>[(p.x-cx)*k+c.width/2,(p.y-cy)*k+c.height/2];
+  const line=(pts,col,w,dash)=>{for(const [cc,ww] of [['rgba(255,255,255,.85)',w+4],[col,w]]){g.setLineDash(dash||[]);g.strokeStyle=cc;g.lineWidth=ww;g.lineCap='round';g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.stroke()}g.setLineDash([])};
+  const side=v==='left'||v==='right';
+  const ids=v==='left'?[7,11,23,25,27]:[8,12,24,26,28];
+  const foot=T(side?P[ids[4]]:mid(P[27],P[28]));
+  line([[foot[0],16],[foot[0],c.height-16]],'#1b7a4b',4,[14,12]); // 기준선
+  if(side){const q=ids.map(i=>T(P[i]));line(q,'#d2452f',6);dots(q)}
+  else{
+    const body=[mid(P[7],P[8]),mid(P[11],P[12]),mid(P[23],P[24]),mid(P[27],P[28])].map(T);
+    line(body,'#d2452f',6);
+    for(const [a,b] of [[11,12],[23,24]]){const q=[T(P[a]),T(P[b])];line(q,'#d2452f',6);dots(q)}
+    for(const q of [[23,25,27],[24,26,28]])line(q.map(i=>T(P[i])),'#d2452f',3);
+    dots(body);
+  }
+  function dots(q){for(const p of q){g.beginPath();g.arc(p[0],p[1],8,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=4;g.strokeStyle='#d2452f';g.stroke()}}
+}
+function update(v){
+  const s=S[v];if(!s||!s.lm)return;
+  const P=points(s),r=analyze(v,P);s.m=r.m;
+  draw(v,P);$('ms-'+v).textContent=r.msg.join(' ');render();
+}
+
+/* ── 카메라 창 ── */
+let stream=null,facing='environment',mode=null,timer=0;
+async function openCam(m){
+  mode=m;$('count').textContent='';$('shoot').hidden=m.kind!=='shot';$('shoot').disabled=false;
+  $('dmsg').textContent=m.kind==='shot'?VIEWS[m.v].name+' · '+VIEWS[m.v].hint+' 머리부터 발끝까지 나오게 맞춰 주세요.':'학생 화면의 결과 QR을 비춰 주세요.';
+  if(!$('dlg').open)$('dlg').showModal();
+  await startCam();
+}
+async function startCam(){
+  stopCam();const my=mode;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}}});
+    if(mode!==my||!$('dlg').open){s.getTracks().forEach(t=>t.stop());return}
+    stream=s;$('vid').srcObject=s;await $('vid').play();
+    if(my.kind==='scan')requestAnimationFrame(scanLoop);
+  }catch(e){if(mode===my)$('dmsg').textContent='카메라를 열 수 없습니다. 브라우저의 카메라 권한을 확인해 주세요.'}
+}
+function stopCam(){clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+$('dlg').addEventListener('close',()=>{stopCam();mode=null});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('flip').addEventListener('click',()=>{facing=facing==='user'?'environment':'user';$('count').textContent='';$('shoot').disabled=false;startCam()});
+function openShoot(v){openCam({kind:'shot',v})}
+$('shoot').addEventListener('click',()=>{
+  if(!stream)return;let n=5;$('shoot').disabled=true;$('count').textContent=n;
+  timer=setInterval(()=>{
+    if(--n>0){$('count').textContent=n;return}
+    clearInterval(timer);$('count').textContent='';
+    const q=$('vid'),c=document.createElement('canvas');c.width=q.videoWidth;c.height=q.videoHeight;c.getContext('2d').drawImage(q,0,0);
+    const v=mode.v;$('dlg').close();c.toBlob(b=>load(v,b),'image/jpeg',.95);
+  },1000);
+});
+
+/* ── QR ── */
+function qr(text){const q=qrcode(0,'M');q.addData(text,'Byte');q.make();return q.createSvgTag({cellSize:4,margin:16,scalable:true})}
+const KEYS=['head','shoulder','hip','trunk','whole','neck','back','knee','sway'];
+const pack=(code,num,vals)=>['BAL1',code,num,KEYS.map(k=>k in vals?Math.round(vals[k]*10):'').join(',')].join('|');
+function unpack(s){
+  const m=/^BAL1\|([a-z0-9]{6})\|(\d{1,2})\|([-\d,]*)$/.exec(s||'');if(!m)return null;
+  const a=m[3].split(',');if(a.length!==KEYS.length||+m[2]<1)return null;
+  const vals={};for(let i=0;i<a.length;i++){if(a[i]==='')continue;const n=+a[i]/10;if(!isFinite(n)||Math.abs(n)>90)return null;vals[KEYS[i]]=n}
+  return{code:m[1],num:+m[2],vals};
+}
+let CODE='',lastVals={};
+function giveQR(){
+  const n=+$('num').value,ok=Number.isInteger(n)&&n>=1&&n<=99;
+  $('give').hidden=!CODE;if(!CODE)return;
+  $('givemsg').textContent=ok?n+'번 결과입니다. 사진은 들어 있지 않고 숫자만 들어 있습니다.':'위쪽 칸에 내 번호를 적으면 QR이 나옵니다.';
+  $('outqr').innerHTML=ok&&typeof qrcode!=='undefined'?qr(pack(CODE,n,lastVals)):'';
+}
+$('num').addEventListener('input',giveQR);
+for(const [id,d] of [['nm',-1],['np',1]])$(id).addEventListener('click',()=>{$('num').value=Math.min(99,Math.max(1,(+$('num').value||0)+d));giveQR()});
+
+/* ── 선생님: 반과 기록(이 브라우저에만 저장) ── */
+const KEY='balance-classes';let DB=[],cur=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){$('tmsg').textContent='이 브라우저에 저장할 수 없습니다. 창을 닫기 전에 출력해 주세요.';return false}}
+function short(k,x){const r=RULES[k];return Math.abs(x)<.05?'0.0':(x<0?SH[k][0]:SH[k][1])+' '+Math.abs(x).toFixed(1)}
+const SH={head:['왼','오'],shoulder:['왼','오'],hip:['왼','오'],trunk:['오','왼'],whole:['오','왼'],neck:['뒤','앞'],back:['뒤','앞'],knee:['밀림','굽힘'],sway:['뒤','앞']};
+const MARK={ok:'',mid:'*',far:'**'};
+const nums=()=>Object.keys(cur.rows).map(Number).sort((a,b)=>a-b);
+function table(btn){
+  return `<table><thead><tr><th>번호</th>${btn?'<th>개인별</th>':''}${KEYS.map(k=>`<th>${RULES[k].name}</th>`).join('')}</tr></thead><tbody>${nums().map(n=>{const v=cur.rows[n].vals;
+  return `<tr><td><b>${n}</b></td>${btn?`<td><button type="button" data-p="${n}">출력</button> <button type="button" data-d="${n}">삭제</button></td>`:''}${KEYS.map(k=>{if(!(k in v))return'<td>-</td>';const g=grade(k,v[k]);return`<td class="${g}">${g==='ok'?short(k,v[k]):'<b>'+short(k,v[k])+MARK[g]+'</b>'}</td>`}).join('')}</tr>`}).join('')}</tbody></table>`;
+}
+const LEGEND='단위는 도(°). 머리·어깨·골반은 낮은 쪽, 나머지는 기운 쪽을 적었습니다. *는 조금 벗어남, **는 많이 벗어남.';
+const NOTE='사진으로 어림한 참고 값이며 의학적 진단이 아닙니다. 옷, 카메라 각도, 서는 습관에 따라 몇 도쯤 달라질 수 있습니다.';
+function drawTeacher(){
+  $('cls').innerHTML=DB.length?DB.map(c=>`<option value="${c.code}">${esc(c.name)}</option>`).join(''):'<option value="">아직 없음</option>';
+  $('room').hidden=$('board').hidden=!cur;if(!cur)return;
+  $('cls').value=cur.code;
+  const url=location.href.split('#')[0]+'#c='+cur.code+'&n='+encodeURIComponent(cur.name);
+  $('joinurl').textContent=url;$('joinqr').innerHTML=typeof qrcode!=='undefined'?qr(url):'QR을 불러오지 못했습니다. 링크를 써 주세요.';
+  const c=nums().length;$('cnt').textContent=c?c+'명의 결과를 모았습니다. '+LEGEND:'아직 모은 결과가 없습니다. 학생이 측정을 마치면 결과 QR 찍기를 눌러 주세요.';
+  $('list').innerHTML=c?table(true):'';$('pclass').disabled=$('pall').disabled=!c;
+}
+$('cls').addEventListener('change',e=>{cur=DB.find(c=>c.code===e.target.value)||null;drawTeacher()});
+$('add').addEventListener('click',()=>{
+  const name=$('newname').value.trim();if(!name){$('tmsg').textContent='반 이름을 적어 주세요.';return}
+  const a='abcdefghjkmnpqrstuvwxyz23456789',code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>a[x%a.length]).join('');
+  cur={code,name,rows:{}};DB.push(cur);$('newname').value='';$('tmsg').textContent='';save();drawTeacher();
+});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('joinurl').textContent);$('copy').textContent='복사했습니다'}catch(e){$('copy').textContent='링크를 길게 눌러 복사하세요'}setTimeout(()=>$('copy').textContent='링크 복사',2000)});
+$('peek').addEventListener('click',()=>open($('joinurl').textContent,'_blank'));
+$('delc').addEventListener('click',()=>{if(!confirm(cur.name+'의 결과 '+nums().length+'명분을 지웁니다. 되돌릴 수 없습니다.'))return;DB=DB.filter(c=>c!==cur);cur=DB[0]||null;save();drawTeacher()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p)printOut(sheet(+b.dataset.p));
+  else if(confirm(b.dataset.d+'번 결과를 지울까요?')){delete cur.rows[b.dataset.d];save();drawTeacher()}});
+$('scan').addEventListener('click',()=>{facing='environment';openCam({kind:'scan',seen:''})});
+function receive(text){ // 읽은 QR 한 장 처리 → 안내 문구
+  const r=unpack(text);if(!r)return'이 앱의 결과 QR이 아닙니다.';
+  if(r.code!==cur.code){const o=DB.find(c=>c.code===r.code);return o?'다른 반('+o.name+') 결과입니다. 반을 바꾼 뒤 찍어 주세요.':'다른 반의 결과 QR입니다.'}
+  const again=r.num in cur.rows;cur.rows[r.num]={vals:r.vals,at:Date.now()};const ok=save();drawTeacher();
+  return r.num+'번 '+(again?'결과를 새로 바꿨습니다.':'결과를 받았습니다.')+(ok?'':' (저장은 안 됨)')+' 다음 QR을 비춰 주세요.';
+}
+const sc=document.createElement('canvas'),sg=sc.getContext('2d',{willReadFrequently:true});let lastScan=0;
+function scanLoop(t){
+  if(!mode||mode.kind!=='scan'||!stream)return;
+  const q=$('vid');
+  if(t-lastScan>150&&q.videoWidth&&typeof jsQR!=='undefined'){
+    lastScan=t;const k=Math.min(1,800/q.videoWidth);sc.width=q.videoWidth*k;sc.height=q.videoHeight*k;sg.drawImage(q,0,0,sc.width,sc.height);
+    const r=jsQR(sg.getImageData(0,0,sc.width,sc.height).data,sc.width,sc.height);
+    if(r&&r.data&&r.data!==mode.seen){mode.seen=r.data;$('dmsg').textContent=receive(r.data)}
+  }
+  requestAnimationFrame(scanLoop);
+}
+
+/* ── 출력 ── */
+function printOut(html){$('print').innerHTML=html;setTimeout(()=>print(),50)}
+const day=t=>{const d=new Date(t);return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.'};
+$('pclass').addEventListener('click',()=>printOut(`<h1>밸렌즈 자세 점검 결과 · ${esc(cur.name)}</h1><p>${day(Date.now())} · ${nums().length}명</p>${table(false)}<p class="foot">${LEGEND}<br>${NOTE}</p>`));
+$('pall').addEventListener('click',()=>printOut(nums().map(sheet).join('')));
+function sheet(n){
+  const r=cur.rows[n],v=r.vals,ks=KEYS.filter(k=>k in v);
+  return `<section class="sheet"><h1>밸렌즈 · 나의 자세 결과지</h1><div class="who"><span>${esc(cur.name)}</span><span>${n}번</span><span>이름 ______________</span><span>${day(r.at)}</span></div>
+  ${figure(v)}
+  <table><thead><tr><th>항목</th><th>측정값</th><th>기준 범위</th><th>판정</th><th>설명</th></tr></thead><tbody>${ks.map(k=>{const q=RULES[k],g=grade(k,v[k]);
+  return`<tr><td>${q.name}</td><td><b>${short(k,v[k])}°</b></td><td>${range(k)}</td><td class="${g}"><b>${WORD[g]}</b></td><td>${g==='ok'?'기준 자세와 가깝습니다.':(v[k]<q.c?q.nt:q.pt)+'.'}</td></tr>`}).join('')}</tbody></table>
+  <p class="foot">초록 점선은 곧은 기준선, 빨간 선은 측정한 기울기입니다. 그림의 기울기는 알아보기 쉽게 2배로 그렸고, 숫자는 실제 측정값입니다.<br>${NOTE}</p></section>`;
+}
+function range(k){const r=RULES[k],a=r.c-r.ok,b=r.c+r.ok;return r.c?`${short(k,a)}° ~ ${short(k,b)}°`:`좌우 ${r.ok}° 이내`.replace('좌우',k==='back'||k==='knee'?'앞뒤':'좌우')}
+/* 신체 그림: 왼쪽은 앞에서 본 모습(그림 오른쪽이 몸의 왼쪽), 오른쪽은 옆에서 본 모습(오른쪽을 바라봄) */
+function figure(v){
+  const COL={ok:'#1b7a4b',mid:'#a86400',far:'#b8392b'},Z=2,rad=d=>d*Math.PI/180;
+  let o='<svg class="fig" viewBox="0 0 760 500" xmlns="http://www.w3.org/2000/svg" font-family="Noto Sans KR,Malgun Gothic,sans-serif">';
+  const body='fill="#e3e9e6" stroke="#a9b7b2" stroke-width="2" stroke-linejoin="round"';
+  const dash=(x,a,b)=>`<line x1="${x}" y1="${a}" x2="${x}" y2="${b}" stroke="#1b7a4b" stroke-width="2" stroke-dasharray="7 6"/>`;
+  const ln=(x1,y1,x2,y2)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#d2452f" stroke-width="4" stroke-linecap="round"/>`;
+  // 이름표: 바깥쪽 글 상자 + 몸까지 이음선
+  const tag=(k,x,y,tx,ty,end)=>{if(!(k in v))return'';const g=grade(k,v[k]);return`<line x1="${x}" y1="${y}" x2="${tx}" y2="${ty}" stroke="#7d8b87" stroke-width="1"/><text x="${tx+(end?-6:6)}" y="${ty-4}" font-size="13" fill="#1d2b2a" text-anchor="${end?'end':'start'}">${RULES[k].name}</text><text x="${tx+(end?-6:6)}" y="${ty+15}" font-size="18" font-weight="700" fill="${COL[g]}" text-anchor="${end?'end':'start'}">${short(k,v[k])}°</text>`};
+  // 앞모습 (가운데 x=190)
+  const c=190;
+  o+=`<text x="${c}" y="20" text-anchor="middle" font-size="15" font-weight="700">앞에서 본 모습</text>
+  <g ${body}><path d="M${c-46} 118 L${c-72} 262 L${c-60} 264 L${c-34} 160 Z"/><path d="M${c+46} 118 L${c+72} 262 L${c+60} 264 L${c+34} 160 Z"/>
+  <path d="M${c-36} 250 L${c-32} 455 L${c-46} 470 L${c-10} 470 L${c-4} 270 L${c+4} 270 L${c+10} 470 L${c+46} 470 L${c+32} 455 L${c+36} 250 Z"/>
+  <path d="M${c-14} 92 L${c-14} 106 L${c-48} 116 L${c-34} 190 L${c-38} 262 L${c+38} 262 L${c+34} 190 L${c+48} 116 L${c+14} 106 L${c+14} 92 Z"/><ellipse cx="${c}" cy="68" rx="25" ry="32"/></g>${dash(c,30,480)}`;
+  const flat=(k,y,w)=>{if(!(k in v))return'';const a=rad(v[k]*Z);return`<line x1="${c-w}" y1="${y}" x2="${c+w}" y2="${y}" stroke="#1b7a4b" stroke-width="1.5" stroke-dasharray="4 4"/>`+ln(c-w*Math.cos(a),y+w*Math.sin(a),c+w*Math.cos(a),y-w*Math.sin(a))};
+  const up=(k,x,y,len)=>{if(!(k in v))return'';const a=rad(v[k]*Z);return ln(x,y,x+len*Math.sin(a),y-len*Math.cos(a))};
+  o+=flat('head',64,36)+flat('shoulder',120,58)+flat('hip',256,48)+up('trunk',c,256,136);
+  if('whole'in v){const a=rad(v.whole*Z),x=c+400*Math.sin(a);o+=`<line x1="${c}" y1="470" x2="${x.toFixed(1)}" y2="70" stroke="#d2452f" stroke-width="2" stroke-dasharray="3 5"/>`}
+  o+=tag('head',c+38,64,c+92,60)+tag('shoulder',c+60,120,c+92,120)+tag('hip',c+50,256,c+92,290)+tag('trunk',c-6,190,c-88,180,1)+tag('whole',c-4,380,c-70,380,1);
+  o+=`<text x="${c-60}" y="490" font-size="12" text-anchor="end" fill="#5b6a68">오른쪽</text><text x="${c+60}" y="490" font-size="12" fill="#5b6a68">왼쪽</text>`;
+  // 옆모습 (가운데 x=560)
+  const s=560;
+  o+=`<text x="${s}" y="20" text-anchor="middle" font-size="15" font-weight="700">옆에서 본 모습</text>
+  <g ${body}><path d="M${s-20} 250 L${s-17} 455 L${s-22} 470 L${s+42} 470 L${s+38} 460 L${s+14} 452 L${s+20} 250 Z"/>
+  <path d="M${s-11} 90 L${s-14} 106 Q${s-32} 130 ${s-24} 190 Q${s-30} 235 ${s-22} 262 L${s+20} 262 Q${s+24} 200 ${s+26} 160 Q${s+26} 122 ${s+11} 106 L${s+11} 90 Z"/>
+  <path d="M${s-26} 68 Q${s-26} 36 ${s+2} 36 Q${s+25} 38 ${s+25} 62 L${s+33} 74 L${s+25} 78 Q${s+24} 98 ${s+6} 98 Q${s-26} 98 ${s-26} 68 Z"/>
+  <path d="M${s-9} 122 L${s-7} 190 L${s+4} 262 L${s+14} 260 L${s+8} 190 L${s+9} 122 Z"/></g>${dash(s,30,480)}`;
+  o+=up('neck',s,122,62)+up('back',s,256,134);
+  if('knee'in v){const a=rad(v.knee*Z)/2,x=s+100*Math.sin(a);o+=ln(s,462,x,360)+ln(x,360,s,256)}
+  if('sway'in v){const a=rad(v.sway*Z);o+=`<line x1="${s}" y1="462" x2="${(s+394*Math.sin(a)).toFixed(1)}" y2="68" stroke="#d2452f" stroke-width="2" stroke-dasharray="3 5"/>`}
+  o+=tag('neck',s+8,88,s+75,84)+tag('back',s+4,190,s+75,190)+tag('knee',s+6,360,s+75,360)+tag('sway',s-4,410,s-55,410,1);
+  o+=`<text x="${s-48}" y="490" font-size="12" text-anchor="end" fill="#5b6a68">뒤</text><text x="${s+52}" y="490" font-size="12" fill="#5b6a68">앞</text>`;
+  return o+'</svg>';
+}
+
+/* ── 결과 ── */
+function grade(k,val){const r=RULES[k],d=Math.abs(val-r.c);return d<=r.ok?'ok':d<=r.mid?'mid':'far'}
+const WORD={ok:'기준 범위',mid:'조금 벗어남',far:'많이 벗어남'};
+function render(){
+  const got={};
+  for(const v in VIEWS){const m=S[v]&&S[v].m;if(m)for(const k in m)(got[k]=got[k]||[]).push([v,m[k]])}
+  const keys=Object.keys(RULES).filter(k=>got[k]);
+  $('result').hidden=!keys.length;lastVals={};if(!keys.length){$('rows').innerHTML='';return}
+  let html='',ok=0;const off=[];
+  for(const k of keys){
+    const r=RULES[k],a=got[k],val=a.reduce((t,x)=>t+x[1],0)/a.length,g=grade(k,val);
+    g==='ok'?ok++:off.push([Math.abs(val-r.c)/r.ok,r.name]);
+    const span=r.mid*1.6,pos=x=>Math.max(1,Math.min(99,50+(x-r.c)/span*50));
+    const seg=(cls,w)=>`<i class="${cls}" style="left:${pos(r.c-w)}%;width:${pos(r.c+w)-pos(r.c-w)}%"></i>`;
+    const text=g==='ok'?'기준 자세와 가깝습니다.':(val<r.c?r.nt:r.pt)+'.';
+    const each=a.length>1?` <span class="sub">(${a.map(x=>VIEWS[x[0]].name+' '+Math.abs(x[1]).toFixed(1)+'°').join(', ')})</span>`:'';
+    const diff=a.length>1&&Math.abs(a[0][1]-a[1][1])>r.ok*1.5;
+    html+=`<div class="row"><div class="top"><b>${r.name}</b><span class="val ${g}">${Math.abs(val).toFixed(1)}° · ${WORD[g]}</span></div>
+    <div class="bar" aria-hidden="true">${seg('m',r.mid)}${seg('g',r.ok)}<i class="p" style="left:${pos(val)}%"></i></div>
+    <div class="ends" aria-hidden="true"><span>${r.neg}</span><span>${r.pos}</span></div>
+    <p>${text}${each}</p>${diff?'<p class="warn">두 사진의 값이 많이 다릅니다. 사진 수평을 맞추거나 다시 찍어 보세요.</p>':''}</div>`;
+  }
+  $('rows').innerHTML=html;
+  for(const k of keys)lastVals[k]=got[k].reduce((t,x)=>t+x[1],0)/got[k].length;
+  $('fig').innerHTML=figure(lastVals);giveQR();
+  off.sort((a,b)=>b[0]-a[0]);
+  const left=Object.keys(VIEWS).filter(v=>!(S[v]&&S[v].m&&Object.keys(S[v].m).length)).map(v=>VIEWS[v].name);
+  $('sum').textContent=`${keys.length}개 항목 중 ${ok}개가 기준 범위입니다.`+(off.length?` 가장 먼저 살펴볼 곳은 ${off[0][1]}입니다.`:'')+(left.length?` (남은 사진: ${left.join(', ')})`:'');
+}
+
+/* ── 시작: 반 코드가 있는 링크면 학생 화면만, 없으면 선생님 화면 ── */
+const H=new URLSearchParams(location.hash.slice(1));
+if(/^[a-z0-9]{6}$/.test(H.get('c')||'')){CODE=H.get('c');$('clsname').textContent=(H.get('n')||'').slice(0,20);$('student').hidden=false}
+else{
+  try{DB=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){DB=[]}
+  cur=DB[0]||null;$('teacher').hidden=false;drawTeacher();
+}
+addEventListener('hashchange',()=>location.reload());
+</script>
+</body>
+</html>
