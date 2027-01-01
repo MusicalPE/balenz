@@ -137,7 +137,8 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 .wide{width:100%;margin-bottom:10px}
 .panel .two label,.panel select,.panel input[type=text]{width:100%}
 .figs{display:flex;flex-wrap:wrap;gap:8px}.figs svg{flex:1 1 280px;width:280px;max-width:420px;margin:0 auto}
-.tabbar,.chips,.cards,.nextshot{display:none}
+.tabbar,.chips,.cards,.nextshot,.mob{display:none}
+.leg{margin:0 0 12px;padding:6px 12px}
 @media(max-width:719px){
  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
  main{padding-bottom:16px}
@@ -151,8 +152,8 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
  .tabbar button[aria-current=page]{color:var(--main);background:var(--soft)}
  .tabbar .mainb{width:70px;height:70px;border-radius:50%;margin:-30px 10px 0;background:var(--card);border:2.5px solid var(--main);color:var(--main);box-shadow:0 6px 16px rgba(15,92,85,.28)}
  .tabbar .mainb[aria-current=page]{background:var(--main);color:#fff}
- #teacher[data-tab=qr] .t:not(.tqr),#teacher[data-tab=go] .t:not(.tgo),#teacher[data-tab=res] .t:not(.tres){display:none}
- #student[data-tab=shoot] #result,#student[data-tab=res] .sh{display:none}
+ #teacher[data-tab=qr] .t:not(.tqr),#teacher[data-tab=go] .t:not(.tgo),#teacher[data-tab=res] .t:not(.tres){display:none!important}
+ #student[data-tab=shoot] #result,#student[data-tab=res] .sh{display:none!important}
  #student[data-tab=res] #none:not([hidden]){display:block}
  #teacher[data-tab=go] .wide{min-height:64px;font-size:19px}
  .qr svg{margin:0 auto}
@@ -168,6 +169,25 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
  .numbar{margin:10px 0;padding:8px}
  .sh details{margin:10px 0}.sh.sub{font-size:14px}
  #list,#board>h2{display:none}
+ body{background:linear-gradient(#dcebe6,var(--bg) 260px) no-repeat var(--bg)}
+ .head{background:rgba(244,247,241,.94);border-bottom-color:transparent}
+ #teacher[data-tab=go] .head{display:none}
+ .panel,.numbar,.shot,.sh details{border-radius:20px;box-shadow:0 4px 16px rgba(15,60,55,.05)}
+ .hero.tgo{display:flex;flex-direction:column;align-items:center;gap:2px;padding:26px 0 14px;text-align:center}
+ .hero svg{width:112px;height:auto}.hero strong{font-size:34px;line-height:1.2;color:var(--main);font-weight:900;margin-top:6px}
+ .hero em{font-style:normal;font-weight:700;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 16px;margin-top:6px}
+ .meter.tgo{display:block;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(15,60,55,.05)}
+ .meter p{margin:0;font-size:20px;font-weight:700}.meter b{font-size:46px;line-height:1.15;color:var(--main);margin-right:3px}.meter span{color:var(--sub);font-weight:700;font-size:15px}
+ #teacher[data-tab=go] .wide{border-radius:16px}
+ .got.tgo{display:block;padding-top:6px}.got:empty{display:none!important}.got span{font-size:14px;font-weight:700;color:var(--sub)}
+ .got div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.got button{min-width:46px;padding:0 8px;background:var(--card);border-color:var(--line);border-radius:12px}
+ .intro{display:none}
+ .prog{display:block;margin:0 0 10px;font-size:14px;font-weight:700;color:var(--sub)}
+ .prog div{height:9px;border-radius:99px;background:#dbe6e2;overflow:hidden;margin-top:4px}.prog i{display:block;height:100%;width:0;background:var(--main);border-radius:99px}
+ .shot.now{display:flex;flex-direction:column}.shot .stage{width:min(100%,26vh);min-width:190px}.shot .cam{order:1}.shot .pick{order:2}.shot .tilt{order:3}.shot .msg{order:0;font-size:15px}.shot .nextshot{order:4}
+ .cam,.pick,.nextshot,#toqr{border-radius:14px}
+ #toqr{display:block;width:100%;min-height:52px;font-size:17px;margin:4px 0 12px}
+ #board #cnt{font-size:18px;font-weight:700}
  .cards{display:block}
  .card{border-top:1px solid var(--line);padding:12px 0}
  .card .l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -194,13 +214,16 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 <div id="room" hidden>
 <div class="panel t tqr"><h2>학생 접속 QR</h2><div class="qr" id="joinqr"></div><p class="link" id="joinurl"></p>
 <button type="button" class="wide" id="copy">링크 복사</button><button type="button" class="wide" style="margin:0" id="peek">학생 화면 열어 보기</button></div>
-<p class="t tgo sub">학생 화면의 결과 QR을 찍어 모으거나, 선생님이 학생을 바로 찍어 측정합니다.</p>
+<div class="mob t tgo hero"><svg viewBox="35 42 123.2 109" aria-hidden="true"><path d="M51 61.5 H73.1 L80.3 47.2 Q82.5 43.5 87.5 43.5 H106 Q110.8 43.5 113 47.2 L120.1 61.5 H142 Q157 61.5 157 76.500 V135 Q157 149.7 142 149.7 H51 Q36.200 149.7 36.200 135 V76.500 Q36.200 61.500 51 61.500 Z" fill="#0F5C55"/><circle cx="96.6" cy="104.2" r="40.5" fill="#FFFFFF"/><g transform="translate(96.6 103)"><g stroke="#CDE2DD" stroke-linecap="round" stroke-linejoin="round" fill="#CDE2DD"><path d="M-9 -7 L9 -11 L6 9 L-6 10 Z" stroke-width="9"/><path d="M-12.5 -6 L-17.5 3.5 L-18.500 14 M12.500 -11 L17.5 -1.5 L18.5 9.5" fill="none" stroke-width="7.500"/><path d="M-6.5 10 L-8 20.5 L-8.5 31 M6.5 10 L8 20 L8.5 31" fill="none" stroke-width="9.500"/><path d="M.5 -20 V-10" stroke-width="7"/><circle cx=".8" cy="-25.500" r="9" stroke="none"/></g><path d="M-13 -7 L-7.5 9" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M13 -12.5 L7.5 7" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-7.5 9 L-8 20.5" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-8 20.5 L-8.5 32" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7.5 7 L8 20" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M8 20 L8.5 32" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-13 -7 L-17.5 3.5" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-17.5 3.5 L-18.5 14" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M13 -12.5 L17.5 -1.5" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M17.5 -1.5 L18.5 9.5" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="-17.5" cy="3.5" r="2.3" fill="#0F5C55"/><circle cx="17.5" cy="-1.5" r="2.3" fill="#0F5C55"/><circle cx="-18.5" cy="14" r="2.3" fill="#0F5C55"/><circle cx="18.5" cy="9.5" r="2.3" fill="#0F5C55"/><circle cx="-8" cy="20.5" r="2.3" fill="#0F5C55"/><circle cx="8" cy="20" r="2.3" fill="#0F5C55"/><circle cx="-8.5" cy="32" r="2.3" fill="#0F5C55"/><circle cx="8.5" cy="32" r="2.3" fill="#0F5C55"/><path d="M-7.5 9 L7.5 7" stroke="#D2452F" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M-13 -7 L13 -12.5" stroke="#D2452F" stroke-width="3.4" stroke-linecap="round" fill="none"/><circle cx="-13" cy="-7" r="3.2" fill="#D2452F"/><circle cx="13" cy="-12.5" r="3.2" fill="#D2452F"/><circle cx="-7.5" cy="9" r="3.2" fill="#D2452F"/><circle cx="7.5" cy="7" r="3.2" fill="#D2452F"/></g></svg><strong>밸렌즈</strong><em id="heroc"></em></div>
+<div class="mob t tgo meter"><p><b id="mnum">0</b>명</p><span id="mcap"></span></div>
 <button type="button" class="hot wide t tgo" id="scan">결과 QR 찍기</button>
 <button type="button" class="fill wide t tgo" id="direct">선생님이 직접 측정하기</button>
+<div class="mob t tgo got" id="got"></div>
 </div>
 </div>
 <div class="panel t tres" id="board" hidden><h2>번호별 결과</h2>
 <p id="cnt"></p>
+<details class="leg"><summary>숫자 읽는 법</summary><p class="sub" id="leg"></p></details>
 <div class="scroll" id="list"></div><div class="cards" id="cards"></div>
 <div class="two"><button type="button" class="fill" id="pclass">반 전체 표 출력</button><button type="button" class="fill" id="pall">개인별 결과지 모두 출력</button><button type="button" id="delc">이 반 기록 지우기</button></div>
 <p class="sub">학생 사진은 오지 않고 결과 숫자만 QR로 받습니다. 기록은 이 기기의 브라우저에만 남으니, 출력할 기기로 찍어 주세요. 같은 번호를 다시 찍으면 새 결과로 바뀝니다.</p></div>
@@ -210,11 +233,12 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 <main id="student" data-tab="shoot" hidden>
 <header class="head"><h1><svg viewBox="35 42 123.2 109" aria-hidden="true"><path d="M51 61.5 H73.1 L80.3 47.2 Q82.5 43.5 87.5 43.5 H106 Q110.8 43.5 113 47.2 L120.1 61.5 H142 Q157 61.5 157 76.500 V135 Q157 149.7 142 149.7 H51 Q36.200 149.7 36.200 135 V76.500 Q36.200 61.500 51 61.500 Z" fill="#0F5C55"/><circle cx="96.6" cy="104.2" r="40.5" fill="#FFFFFF"/><g transform="translate(96.6 103)"><g stroke="#CDE2DD" stroke-linecap="round" stroke-linejoin="round" fill="#CDE2DD"><path d="M-9 -7 L9 -11 L6 9 L-6 10 Z" stroke-width="9"/><path d="M-12.5 -6 L-17.5 3.5 L-18.500 14 M12.500 -11 L17.5 -1.5 L18.5 9.5" fill="none" stroke-width="7.500"/><path d="M-6.5 10 L-8 20.5 L-8.5 31 M6.5 10 L8 20 L8.5 31" fill="none" stroke-width="9.500"/><path d="M.5 -20 V-10" stroke-width="7"/><circle cx=".8" cy="-25.500" r="9" stroke="none"/></g><path d="M-13 -7 L-7.5 9" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M13 -12.5 L7.5 7" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-7.5 9 L-8 20.5" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-8 20.5 L-8.5 32" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M7.5 7 L8 20" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M8 20 L8.5 32" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-13 -7 L-17.5 3.5" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-17.5 3.5 L-18.5 14" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M13 -12.5 L17.5 -1.5" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M17.5 -1.5 L18.5 9.5" stroke="#0F5C55" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="-17.5" cy="3.5" r="2.3" fill="#0F5C55"/><circle cx="17.5" cy="-1.5" r="2.3" fill="#0F5C55"/><circle cx="-18.5" cy="14" r="2.3" fill="#0F5C55"/><circle cx="18.5" cy="9.5" r="2.3" fill="#0F5C55"/><circle cx="-8" cy="20.5" r="2.3" fill="#0F5C55"/><circle cx="8" cy="20" r="2.3" fill="#0F5C55"/><circle cx="-8.5" cy="32" r="2.3" fill="#0F5C55"/><circle cx="8.5" cy="32" r="2.3" fill="#0F5C55"/><path d="M-7.5 9 L7.5 7" stroke="#D2452F" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M-13 -7 L13 -12.5" stroke="#D2452F" stroke-width="3.4" stroke-linecap="round" fill="none"/><circle cx="-13" cy="-7" r="3.2" fill="#D2452F"/><circle cx="13" cy="-12.5" r="3.2" fill="#D2452F"/><circle cx="-7.5" cy="9" r="3.2" fill="#D2452F"/><circle cx="7.5" cy="7" r="3.2" fill="#D2452F"/></g></svg>밸렌즈</h1><p id="clsname"></p></header>
 <button type="button" class="wide" id="back" hidden>선생님 화면으로 돌아가기</button>
-<p class="sub sh">편하게 서 있는 모습을 네 방향에서 찍어 올리면, 곧은 기준 자세에서 얼마나 기울었는지 알려 줍니다. 사진은 이 기기 안에서만 분석하고, 어디에도 보내거나 저장하지 않습니다.</p>
+<p class="sub sh intro">편하게 서 있는 모습을 네 방향에서 찍어 올리면, 곧은 기준 자세에서 얼마나 기울었는지 알려 줍니다. 사진은 이 기기 안에서만 분석하고, 어디에도 보내거나 저장하지 않습니다.</p>
 
 <div class="sh"><details>
 <summary>정확하게 찍는 법</summary>
 <ul>
+<li>사진은 이 기기 안에서만 분석하고, 어디에도 보내거나 저장하지 않습니다.</li>
 <li>카메라를 배꼽 높이에 수평으로 고정하고, 2~3m 떨어져 찍습니다.</li>
 <li>머리부터 발끝까지 나오게, 한 사람만 찍습니다.</li>
 <li>몸 선이 보이는 옷을 입고, 긴 머리는 묶어 귀가 보이게 합니다.</li>
@@ -223,21 +247,22 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 </ul>
 </details></div>
 
-<div class="numbar sh"><label for="num">내 번호</label><div class="step"><button type="button" id="nm" aria-label="번호 하나 줄이기">−</button><input type="number" id="num" min="1" max="99" inputmode="numeric"><button type="button" id="np" aria-label="번호 하나 늘리기">+</button></div><span>번</span></div>
+<div class="numbar sh"><label for="num" id="numl">내 번호</label><div class="step"><button type="button" id="nm" aria-label="번호 하나 줄이기">−</button><input type="number" id="num" min="1" max="99" inputmode="numeric"><button type="button" id="np" aria-label="번호 하나 늘리기">+</button></div><span>번</span></div>
 <p id="saved" role="status" class="ok sh" style="font-weight:700;text-align:center"></p>
+<div class="mob sh prog"><span id="ptx">네 장 중 0장 찍었습니다</span><div><i id="pbar"></i></div></div>
 <div class="chips sh" id="chips"></div>
 <div class="shots sh" id="shots"></div>
 <p class="panel" id="none" style="display:none">아직 결과가 없습니다. 찍기에서 사진을 먼저 올려 주세요.</p>
 
 <section id="result" hidden>
 <h2>나의 자세 기울기</h2>
-<div class="split"><div class="panel big"><p id="sum" aria-live="polite"></p><div id="fig"></div><p class="sub">그림의 기울기는 알아보기 쉽게 2배로 그렸고, 숫자는 실제 측정값입니다.</p><div id="rows"></div></div>
+<div class="split"><div class="panel big"><p id="sum" aria-live="polite"></p><button type="button" class="mob hot" id="toqr">선생님께 QR 보여 주기</button><div id="fig"></div><p class="sub">그림의 기울기는 알아보기 쉽게 2배로 그렸고, 숫자는 실제 측정값입니다.</p><div id="rows"></div></div>
 <div class="stick"><div class="panel" id="give"><h2>선생님께 보여 줄 결과 QR</h2><p class="sub" id="givemsg"></p><div class="qr" id="outqr"></div></div>
 <div class="panel" id="keep" hidden><h2>결과 저장</h2><p class="sub" id="keepmsg"></p><button type="button" class="hot wide" style="margin:0" id="keepbtn">저장하고 다음 학생</button></div>
 <button type="button" class="wide" id="reset">지우고 다음 사람이 측정하기</button></div></div>
 </section>
 
-<p class="note">이 결과는 사진으로 어림한 참고 값이며 의학적 진단이 아닙니다. 누구나 조금씩은 기울어 있고, 옷·카메라 각도·서는 습관에 따라 몇 도쯤 달라질 수 있습니다. 통증이 있거나 걱정되면 전문가와 상의하세요.<br>만든이 음악적체육인 · 0.4.0</p>
+<p class="note">이 결과는 사진으로 어림한 참고 값이며 의학적 진단이 아닙니다. 누구나 조금씩은 기울어 있고, 옷·카메라 각도·서는 습관에 따라 몇 도쯤 달라질 수 있습니다. 통증이 있거나 걱정되면 전문가와 상의하세요.<br>만든이 음악적체육인 · 0.4.1</p>
 </main>
 <nav class="tabbar three" id="tnav" aria-label="선생님 메뉴" hidden><button type="button" data-t="qr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6"/></svg>접속 QR</button><button type="button" data-t="go" class="mainb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 0 0 0-6.600"/></svg>측정</button><button type="button" data-t="res"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>결과</button></nav>
 <nav class="tabbar twoo" id="snav" aria-label="학생 메뉴" hidden><button type="button" data-t="shoot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 0 0 0-6.600"/></svg>찍기</button><button type="button" data-t="res"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span id="resl">결과</span></button></nav>
@@ -322,7 +347,7 @@ for(const v in VIEWS){
 }
 $('reset').addEventListener('click',()=>{wipe();if(!DIRECT)$('num').value='';giveQR();scrollTo(0,0)});
 /* 휴대폰 화면: 아래 메뉴와 한 장씩 찍기 */
-function pickShot(v){for(const k of ORDER){$('sh-'+k).classList.toggle('now',k===v);k===v?$('ch-'+k).setAttribute('aria-current','step'):$('ch-'+k).removeAttribute('aria-current')}}
+function pickShot(v){for(const k of ORDER){$('sh-'+k).classList.toggle('now',k===v);k===v?$('ch-'+k).setAttribute('aria-current','step'):$('ch-'+k).removeAttribute('aria-current')}scrollTo(0,0)}
 function tab(main,nav,t){$(main).dataset.tab=t;for(const b of $(nav).children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
 const stab=t=>tab('student','snav',t),ttab=t=>tab('teacher','tnav',t);
 $('snav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)stab(b.dataset.t)});
@@ -506,6 +531,7 @@ function giveQR(){
   $('outqr').innerHTML=ok&&typeof qrcode!=='undefined'?qr(pack(CODE,n,lastVals)):'';
 }
 $('num').addEventListener('input',giveQR);
+$('toqr').addEventListener('click',()=>$(DIRECT?'keep':'give').scrollIntoView({behavior:'smooth',block:'center'}));
 for(const [id,d] of [['nm',-1],['np',1]])$(id).addEventListener('click',()=>{$('num').value=Math.min(99,Math.max(1,(+$('num').value||0)+d));giveQR()});
 
 /* ── 선생님: 반과 기록(이 브라우저에만 저장) ── */
@@ -528,11 +554,14 @@ function drawTeacher(){
   $('cls').value=cur.code;
   const url=location.href.split('#')[0]+'#c='+cur.code+'&n='+encodeURIComponent(cur.name);
   $('joinurl').textContent=url;$('joinqr').innerHTML=typeof qrcode!=='undefined'?qr(url):'QR을 불러오지 못했습니다. 링크를 써 주세요.';
-  const c=nums().length;$('cnt').textContent=c?c+'명의 결과를 모았습니다. '+LEGEND:'아직 모은 결과가 없습니다. 학생이 측정을 마치면 결과 QR 찍기를 눌러 주세요.';
+  const c=nums().length;$('cnt').textContent=c?c+'명의 결과를 모았습니다.':'아직 모은 결과가 없습니다. 학생이 측정을 마치면 결과 QR 찍기를 눌러 주세요.';
   $('list').innerHTML=c?table(true):'';
-  $('tname').textContent='선생님 화면 · '+cur.name;
+  $('leg').textContent=LEGEND;$('tname').textContent='선생님 화면 · '+cur.name;
+  const ns=nums(),today=ns.filter(n=>day(cur.rows[n].at)===day(Date.now())).length;
+  $('heroc').textContent=cur.name;$('mnum').textContent=ns.length;$('mcap').textContent=ns.length?'모은 결과 · 오늘 '+today+'명':'아직 모은 결과가 없습니다';
+  $('got').innerHTML=ns.length?'<span>모은 번호</span><div>'+ns.map(n=>`<button type="button" data-g="${n}">${n}</button>`).join('')+'</div>':'';
   $('cards').innerHTML=nums().map(n=>{const v=cur.rows[n].vals,o=KEYS.filter(k=>k in v&&grade(k,v[k])!=='ok'),s=score(v);
-    return`<div class="card"><div class="l1"><b>${n}번</b><span>${s===null?'':'종합 <b>'+s+'</b>점 · '}${measured(v)}개 중 ${inOk(v)}개 기준 범위</span></div><ul>${o.map(k=>`<li>${RULES[k].name} <b class="${grade(k,v[k])}">${short(k,v[k])}°</b></li>`).join('')||(measured(v)?'<li>모두 기준 범위입니다.</li>':'')}</ul><div class="btns"><button type="button" data-p="${n}">결과지 출력</button><button type="button" data-d="${n}">삭제</button></div></div>`}).join('');$('pclass').disabled=$('pall').disabled=!c;
+    return`<div class="card" id="cd-${n}"><div class="l1"><b>${n}번</b><span>${s===null?'':'종합 <b>'+s+'</b>점 · '}${measured(v)}개 중 ${inOk(v)}개 기준 범위</span></div><ul>${o.map(k=>`<li>${RULES[k].name} <b class="${grade(k,v[k])}">${short(k,v[k])}°</b></li>`).join('')||(measured(v)?'<li>모두 기준 범위입니다.</li>':'')}</ul><div class="btns"><button type="button" data-p="${n}">결과지 출력</button><button type="button" data-d="${n}">삭제</button></div></div>`}).join('');$('pclass').disabled=$('pall').disabled=!c;
 }
 $('cls').addEventListener('change',e=>{cur=DB.find(c=>c.code===e.target.value)||null;drawTeacher()});
 $('add').addEventListener('click',()=>{
@@ -543,12 +572,13 @@ $('add').addEventListener('click',()=>{
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('joinurl').textContent);$('copy').textContent='복사했습니다'}catch(e){$('copy').textContent='링크를 길게 눌러 복사하세요'}setTimeout(()=>$('copy').textContent='링크 복사',2000)});
 $('peek').addEventListener('click',()=>open($('joinurl').textContent,'_blank'));
 $('delc').addEventListener('click',()=>{if(!confirm(cur.name+'의 결과 '+nums().length+'명분을 지웁니다. 되돌릴 수 없습니다.'))return;DB=DB.filter(c=>c!==cur);cur=DB[0]||null;save();drawTeacher()});
+$('got').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ttab('res');$('cd-'+b.dataset.g).scrollIntoView({block:'center'})});
 for(const box of ['list','cards'])$(box).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.p)printOut(sheet(+b.dataset.p));
   else if(confirm(b.dataset.d+'번 결과를 지울까요?')){delete cur.rows[b.dataset.d];save();drawTeacher()}});
 /* 선생님이 직접 측정: 학생 화면을 그대로 쓰되 QR 없이 바로 표에 저장 */
 function directMode(on){
-  DIRECT=on;wipe();$('teacher').hidden=on;$('student').hidden=!on;$('back').hidden=!on;$('tnav').hidden=on;$('snav').hidden=!on;
+  DIRECT=on;wipe();$('teacher').hidden=on;$('student').hidden=!on;$('back').hidden=!on;$('tnav').hidden=on;$('snav').hidden=!on;$('numl').textContent=on?'학생 번호':'내 번호';
   if(on){
     $('clsname').textContent=cur.name+' · 선생님 측정';$('reset').textContent='이 사진들 지우고 다시 찍기';
     let n=1;while(n<99&&n in cur.rows)n++;$('num').value=n;giveQR();
@@ -657,6 +687,9 @@ function render(){
   $('result').hidden=!keys.length;lastVals={};
   for(const v of ORDER)$('ch-'+v).classList.toggle('done',!!(S[v]&&S[v].m&&Object.keys(S[v].m).length));
   const cntm=ORDER.filter(v=>S[v]&&S[v].m&&Object.keys(S[v].m).length).length;$('resl').textContent=cntm?'결과 ('+cntm+'장)':'결과';
+  $('ptx').textContent=cntm===4?'네 장을 모두 찍었습니다':'네 장 중 '+cntm+'장 찍었습니다';$('pbar').style.width=cntm*25+'%';
+  for(const v of ORDER)$('nx-'+v).classList.toggle('fill',!!(S[v]&&S[v].m&&Object.keys(S[v].m).length));
+  $('toqr').textContent=DIRECT?'저장하러 가기':'선생님께 QR 보여 주기';
   $('result').hidden=!keys.length;$('none').hidden=!$('result').hidden;
   if(!keys.length){$('rows').innerHTML='';return}
   let html='',ok=0;const off=[];
