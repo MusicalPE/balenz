@@ -138,6 +138,7 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 .panel .two label,.panel select,.panel input[type=text]{width:100%}
 .figs{display:flex;flex-wrap:wrap;gap:8px}.figs svg{flex:1 1 280px;width:280px;max-width:420px;margin:0 auto}
 .tabbar,.chips,.cards,.nextshot,.mob{display:none}
+.move{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.move h2{margin:0 0 4px}button:disabled{opacity:.45;cursor:default}[hidden]{display:none!important}
 .leg{margin:0 0 12px;padding:6px 12px}
 @media(max-width:719px){
  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
@@ -210,6 +211,7 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 <div>
 <div class="panel t tqr" id="clsbox"><div class="two" style="margin:0"><label>반 고르기<select id="cls"></select></label>
 <label>새 반 이름<input type="text" id="newname" maxlength="20" placeholder="예: 5학년 1반"></label><button type="button" id="add">반 만들기</button></div>
+<button type="button" class="wide" style="margin:10px 0 0" data-in>다른 기기의 기록 받기</button>
 <p class="msg" id="tmsg" role="status"></p></div>
 <div id="room" hidden>
 <div class="panel t tqr"><h2>학생 접속 QR</h2><div class="qr" id="joinqr"></div><p class="link" id="joinurl"></p>
@@ -226,6 +228,9 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 <details class="leg"><summary>숫자 읽는 법</summary><p class="sub" id="leg"></p></details>
 <div class="scroll" id="list"></div><div class="cards" id="cards"></div>
 <div class="two"><button type="button" class="fill" id="pclass">반 전체 표 출력</button><button type="button" class="fill" id="pall">개인별 결과지 모두 출력</button><button type="button" id="delc">이 반 기록 지우기</button></div>
+<div class="move"><h2>기록 옮기기</h2><p class="sub">휴대폰에서 모은 기록을 파일로 보내 컴퓨터에서 받을 수 있습니다. 파일에는 반 이름, 번호, 측정값만 들어 있고 사진은 없습니다.</p>
+<div class="two"><button type="button" id="out1">이 반 기록 보내기</button><button type="button" id="outall">모든 반 기록 보내기</button><button type="button" data-in>기록 받기</button></div>
+<p id="mmsg" role="status" style="font-weight:700"></p></div>
 <p class="sub">학생 사진은 오지 않고 결과 숫자만 QR로 받습니다. 기록은 이 기기의 브라우저에만 남으니, 출력할 기기로 찍어 주세요. 같은 번호를 다시 찍으면 새 결과로 바뀝니다.</p></div>
 </div>
 </main>
@@ -262,10 +267,11 @@ dialog video{width:100%;max-height:64vh;background:#111;border-radius:8px;displa
 <button type="button" class="wide" id="reset">지우고 다음 사람이 측정하기</button></div></div>
 </section>
 
-<p class="note">이 결과는 사진으로 어림한 참고 값이며 의학적 진단이 아닙니다. 누구나 조금씩은 기울어 있고, 옷·카메라 각도·서는 습관에 따라 몇 도쯤 달라질 수 있습니다. 통증이 있거나 걱정되면 전문가와 상의하세요.<br>만든이 음악적체육인 · 0.4.1</p>
+<p class="note">이 결과는 사진으로 어림한 참고 값이며 의학적 진단이 아닙니다. 누구나 조금씩은 기울어 있고, 옷·카메라 각도·서는 습관에 따라 몇 도쯤 달라질 수 있습니다. 통증이 있거나 걱정되면 전문가와 상의하세요.<br>만든이 음악적체육인 · 0.5.0</p>
 </main>
 <nav class="tabbar three" id="tnav" aria-label="선생님 메뉴" hidden><button type="button" data-t="qr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6"/></svg>접속 QR</button><button type="button" data-t="go" class="mainb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 0 0 0-6.600"/></svg>측정</button><button type="button" data-t="res"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>결과</button></nav>
 <nav class="tabbar twoo" id="snav" aria-label="학생 메뉴" hidden><button type="button" data-t="shoot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 10a3.300 3.300 0 1 0 0 6.600a3.300 3.300 0 0 0 0-6.600"/></svg>찍기</button><button type="button" data-t="res"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span id="resl">결과</span></button></nav>
+<input type="file" id="infile" accept=".txt,text/plain" hidden>
 <dialog id="dlg" aria-label="카메라">
 <div class="view"><video id="vid" playsinline muted autoplay></video><div id="count" aria-live="assertive"></div></div>
 <p class="scanmsg" id="dmsg" role="status"></p>
@@ -561,7 +567,7 @@ function drawTeacher(){
   $('heroc').textContent=cur.name;$('mnum').textContent=ns.length;$('mcap').textContent=ns.length?'모은 결과 · 오늘 '+today+'명':'아직 모은 결과가 없습니다';
   $('got').innerHTML=ns.length?'<span>모은 번호</span><div>'+ns.map(n=>`<button type="button" data-g="${n}">${n}</button>`).join('')+'</div>':'';
   $('cards').innerHTML=nums().map(n=>{const v=cur.rows[n].vals,o=KEYS.filter(k=>k in v&&grade(k,v[k])!=='ok'),s=score(v);
-    return`<div class="card" id="cd-${n}"><div class="l1"><b>${n}번</b><span>${s===null?'':'종합 <b>'+s+'</b>점 · '}${measured(v)}개 중 ${inOk(v)}개 기준 범위</span></div><ul>${o.map(k=>`<li>${RULES[k].name} <b class="${grade(k,v[k])}">${short(k,v[k])}°</b></li>`).join('')||(measured(v)?'<li>모두 기준 범위입니다.</li>':'')}</ul><div class="btns"><button type="button" data-p="${n}">결과지 출력</button><button type="button" data-d="${n}">삭제</button></div></div>`}).join('');$('pclass').disabled=$('pall').disabled=!c;
+    return`<div class="card" id="cd-${n}"><div class="l1"><b>${n}번</b><span>${s===null?'':'종합 <b>'+s+'</b>점 · '}${measured(v)}개 중 ${inOk(v)}개 기준 범위</span></div><ul>${o.map(k=>`<li>${RULES[k].name} <b class="${grade(k,v[k])}">${short(k,v[k])}°</b></li>`).join('')||(measured(v)?'<li>모두 기준 범위입니다.</li>':'')}</ul><div class="btns"><button type="button" data-p="${n}">결과지 출력</button><button type="button" data-d="${n}">삭제</button></div></div>`}).join('');$('pclass').disabled=$('pall').disabled=$('out1').disabled=!c;$('outall').hidden=DB.length<2;
 }
 $('cls').addEventListener('change',e=>{cur=DB.find(c=>c.code===e.target.value)||null;drawTeacher()});
 $('add').addEventListener('click',()=>{
@@ -613,6 +619,56 @@ function scanLoop(t){
   }
   requestAnimationFrame(scanLoop);
 }
+
+/* ── 기록 옮기기(파일) ── */
+function exportText(list){return JSON.stringify({app:'balenz',v:1,at:Date.now(),classes:list.map(c=>({code:c.code,name:c.name,rows:c.rows}))})}
+async function sendOut(list){
+  const d=new Date(),p=x=>String(x).padStart(2,'0'),nm=list.length===1?list[0].name.replace(/[^0-9A-Za-z가-힣]/g,''):'모든반';
+  const file=new File([exportText(list)],'밸렌즈기록_'+(nm||'반')+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.txt',{type:'text/plain'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});$('mmsg').textContent='보낼 곳에서 파일을 받은 뒤, 그 기기의 밸렌즈에서 기록 받기를 눌러 주세요.';return}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  $('mmsg').textContent=file.name+' 파일을 내려받았습니다. 다른 기기로 보낸 뒤 기록 받기를 눌러 주세요.';
+}
+function cleanRec(r){ // 파일 속 기록 하나를 검사해 필요한 값만 남김
+  if(!r||typeof r!=='object'||!r.vals||typeof r.vals!=='object'||!Number.isFinite(r.at)||r.at<1.6e12||r.at>Date.now()+864e5)return null;
+  const vals={};for(const k of KEYS)if(k in r.vals){const x=r.vals[k];if(!Number.isFinite(x)||Math.abs(x)>90)return null;vals[k]=x}
+  return Object.keys(vals).length?{vals,at:r.at}:null;
+}
+function mergeRow(a,b){ // 두 기록을 합침: 가장 최근 것이 지금 기록, 나머지는 날마다 마지막 것만 지난 기록
+  const by={};for(const r of [a,b])if(r)for(const x of [...(r.hist||[]),{vals:r.vals,at:r.at}]){const k=day(x.at);if(!by[k]||by[k].at<x.at)by[k]={vals:x.vals,at:x.at}}
+  const s=Object.values(by).sort((x,y)=>x.at-y.at),last=s.pop();return{...last,hist:s.slice(-5)};
+}
+function importText(text){
+  let o;try{o=JSON.parse(text)}catch(e){o=null}
+  if(!o||o.app!=='balenz'||!Array.isArray(o.classes))return'밸렌즈 기록 파일이 아닙니다.';
+  let add=0,upd=0,bad=0,first=null;
+  for(const c of o.classes.slice(0,100)){
+    if(!c||!/^[a-z0-9]{6}$/.test(c.code)||typeof c.name!=='string'||!c.name.trim()||!c.rows||typeof c.rows!=='object'){bad++;continue}
+    let m=DB.find(x=>x.code===c.code);if(!m){m={code:c.code,name:c.name.trim().slice(0,20),rows:{}};DB.push(m)}
+    first=first||m;
+    for(const n in c.rows){
+      const r=cleanRec(c.rows[n]);if(!/^[1-9]\d?$/.test(n)||!r){bad++;continue}
+      r.hist=(Array.isArray(c.rows[n].hist)?c.rows[n].hist:[]).map(cleanRec).filter(Boolean);
+      const old=m.rows[n],mix=mergeRow(old,r);
+      if(!old)add++;else if(JSON.stringify(mix)!==JSON.stringify({vals:old.vals,at:old.at,hist:old.hist||[]}))upd++;
+      m.rows[n]=mix;
+    }
+  }
+  if(!first)return'받을 수 있는 기록이 없습니다.';
+  cur=first;const ok=save();drawTeacher();
+  return (add||upd?`새로 받은 학생 ${add}명, 합친 학생 ${upd}명입니다.`:'이미 모두 있는 기록입니다.')+(bad?` 읽지 못한 기록 ${bad}개는 뺐습니다.`:'')+(ok?'':' 이 브라우저에 저장하지 못했으니 창을 닫기 전에 출력해 주세요.');
+}
+$('out1').addEventListener('click',()=>sendOut([cur]));
+$('outall').addEventListener('click',()=>sendOut(DB));
+for(const b of document.querySelectorAll('[data-in]'))b.addEventListener('click',()=>$('infile').click());
+$('infile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const m=f.size>5e6?'파일이 너무 큽니다. 밸렌즈 기록 파일이 맞는지 확인해 주세요.':importText(await f.text());
+  $('tmsg').textContent='';if(cur){ttab('res');$('mmsg').textContent=m;$('mmsg').scrollIntoView({block:'center'})}else $('tmsg').textContent=m;
+});
 
 /* ── 출력 ── */
 function printOut(html){$('print').innerHTML=html;setTimeout(()=>print(),50)}
